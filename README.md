@@ -40,7 +40,7 @@ From `results.json`, written by `python benchmark.py`. 10,000 orders, one in ten
 | Send, then save | 198 | 0 | 1,148 |
 | Half message | 287 | 0 | 0 |
 
-The half message has more crashes because it has more steps in which to crash.
+The half message has more crashes because it has more steps in which to crash. In the second row most of the 1,148 are not crashes. They are the orders that failed after they had been announced.
 
 A test also cuts the file at every byte, for eight random histories. The queue must open with exactly the state it had after the last whole record.
 
