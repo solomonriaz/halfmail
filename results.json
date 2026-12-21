@@ -1,0 +1,29 @@
+{
+  "orders": 10000,
+  "ways": {
+    "save, then send": {
+      "saved": 8974,
+      "saved_but_never_announced": 88,
+      "announced_but_never_saved": 0,
+      "announced_twice": 0,
+      "crashes": 190
+    },
+    "send, then save": {
+      "saved": 8852,
+      "saved_but_never_announced": 0,
+      "announced_but_never_saved": 1148,
+      "announced_twice": 0,
+      "crashes": 198
+    },
+    "half message": {
+      "saved": 8911,
+      "saved_but_never_announced": 0,
+      "announced_but_never_saved": 0,
+      "announced_twice": 0,
+      "crashes": 287
+    }
+  },
+  "sends_per_s": 21200,
+  "half_messages_per_s": 11338,
+  "records_reopened_per_s": 271094
+}
