@@ -18,6 +18,11 @@ else:
 queue.check_back(lambda topic, order: order_exists(order["id"]))
 ```
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/results-dark.svg">
+  <img src="assets/results-light.svg" alt="Half messages leave no order and announcement out of step. save, then send 88; send, then save 1,148; half message 0">
+</picture>
+
 ## Inspired by Alibaba Cloud
 
 [RocketMQ](https://github.com/apache/rocketmq) was created at Alibaba and is now an Apache project. Its [transactional messages](https://rocketmq.apache.org/docs/featureBehavior/04transactionmessage) solve this problem with half messages and a check-back. I liked how simple the idea is and wanted to see whether it really covers every crash.
