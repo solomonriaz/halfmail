@@ -1,5 +1,7 @@
 import json
+import os
 import random
+import stat
 
 import pytest
 
@@ -139,3 +141,31 @@ def test_the_simple_ways_do_not_agree(tmp_path):
         (tmp_path / name).mkdir()
         result = demo(tmp_path / name, way)
         assert result["saved_but_never_announced"] + result["announced_but_never_saved"] > 0
+
+
+def test_a_body_is_what_the_disk_has_whoever_changes_it_later(path, clock):
+    broker, order = Broker(path, clock), {"id": 17, "items": ("a", "b")}
+    broker.send("t", order)
+    half = broker.prepare("t", order)
+    order["id"] = 99
+    broker.commit(half)
+    broker.fetch("t", "g")[0].body["id"] = 98
+    expected = [{"id": 17, "items": ["a", "b"]}] * 2
+    assert bodies(broker) == expected
+    broker.close()
+    broker = Broker(path, clock)
+    assert bodies(broker) == expected
+    broker.close()
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows cannot sync folders")
+def test_a_new_queue_is_synced_together_with_its_folder(path, clock, monkeypatch):
+    synced, real = [], os.fsync
+
+    def fsync(handle):
+        synced.append(stat.S_ISDIR(os.fstat(handle).st_mode))
+        real(handle)
+
+    monkeypatch.setattr(os, "fsync", fsync)
+    Broker(path, clock).close()
+    assert synced == [True]

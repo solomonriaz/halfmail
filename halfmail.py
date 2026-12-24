@@ -10,6 +10,7 @@ transactional messages work in RocketMQ.
 
 from __future__ import annotations
 
+import copy
 import heapq
 import json
 import os
@@ -55,6 +56,12 @@ class Broker:
             self._apply(json.loads(record))
             end += _HEAD.size + length
         self._file.truncate(end)  # the rest is a record that a crash cut off
+        if os.name != "nt":  # a new file can vanish in a power cut until its folder is synced too
+            folder = os.open(Path(path).parent, os.O_RDONLY)
+            try:
+                os.fsync(folder)
+            finally:
+                os.close(folder)
 
     def close(self) -> None:
         self._file.close()
@@ -103,7 +110,8 @@ class Broker:
         while self._later and self._later[0][0] <= self.clock():
             self._log(do="due", id=self._later[0][1])
         start = self._acked.get((topic, group), 0)
-        return self._topics.get(topic, [])[start : start + limit]
+        # Copies, so that a consumer who changes a body does not change it for the others.
+        return copy.deepcopy(self._topics.get(topic, [])[start : start + limit])
 
     def ack(self, message: Message, group: str) -> None:
         """This message and all before it are done."""
@@ -117,7 +125,7 @@ class Broker:
         self._file.write(_HEAD.pack(len(data), zlib.crc32(data)) + data)
         self._file.flush()
         os.fsync(self._file.fileno())
-        self._apply(record)  # only what is on disk has happened
+        self._apply(json.loads(data))  # only what is on disk has happened, exactly as it is there
         return record.get("id", 0)
 
     def _apply(self, r: dict[str, Any]) -> None:
